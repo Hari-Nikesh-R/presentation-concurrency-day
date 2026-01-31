@@ -87,7 +87,7 @@ public class TraditionalThreads {
     public static void threadSafetyExample() {
         System.out.println("=== Thread Safety Example ===");
         
-        ExecutorService executor = Executors.newFixedThreadPool(10);
+        ExecutorService executor = Executors.newFixedThreadPool(100);
         
         // Unsafe counter - will show race conditions
         for (int i = 0; i < 1000; i++) {
@@ -118,7 +118,7 @@ public class TraditionalThreads {
      */
     public static void threadLifecycleExample() {
         System.out.println("=== Thread Lifecycle Example ===");
-        
+
         Thread thread = new Thread(() -> {
             System.out.println("Thread running: " + Thread.currentThread().getState());
             try {
