@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Concurrency Evolution - Tamilnadu Java User Group</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.3.1/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.3.1/dist/theme/black.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #004e89;
+            --accent-color: #00a8cc;
+            --text-color: #ffffff;
+            --code-bg: #2d3748;
+        }
+
+        .reveal {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .reveal .slides section {
+            text-align: left;
+            padding: 15px;
+            height: 100vh;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .reveal h1, .reveal h2, .reveal h3 {
+            color: var(--primary-color);
+            text-transform: none;
+            font-weight: bold;
+        }
+
+        .reveal h1 {
+            font-size: 1.4em;
+            text-align: center;
+            margin-bottom: 0.3em;
+        }
+
+        .reveal h2 {
+            font-size: 1.1em;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+
+        .reveal h3 {
+            font-size: 0.9em;
+            color: var(--accent-color);
+            margin-top: 15px;
+        }
+
+        .reveal p, .reveal li {
+            font-size: 0.75em;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .reveal ul {
+            margin-left: 20px;
+        }
+
+        .reveal li {
+            margin-bottom: 10px;
+        }
+
+        /* Code styling */
+        .reveal pre {
+            background: var(--code-bg);
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            margin: 10px 0;
+            font-size: 0.6em;
+        }
+
+        .reveal code {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .reveal pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        /* Custom animations */
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.8s ease-out;
+        }
+
+        .bounce-in {
+            animation: bounceIn 1s ease-out;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .highlight {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Timeline styling */
+        .timeline {
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .timeline-year {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-right: 20px;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        /* Comparison table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.75em;
+        }
+
+        .comparison-table th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: bold;
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Icon styling */
+        .icon {
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+
+        /* Progress indicator */
+        .progress-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Demo section styling */
+        .demo-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid var(--accent-color);
+        }
+
+        .demo-title {
+            color: var(--accent-color);
+            font-size: 1.0em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Feature highlights */
+        .feature-highlight {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 15px;
+            border-radius: 15px;
+            margin: 15px 0;
+            color: white;
+        }
+
+        .feature-highlight h4 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        /* QR Code styling */
+        .qr-code-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .qr-code {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .qr-text {
+            font-size: 0.7em;
+            color: var(--accent-color);
+            margin-top: 10px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .reveal h1 { font-size: 1.4em; }
+            .reveal h2 { font-size: 1.1em; }
+            .reveal p, .reveal li { font-size: 0.75em; }
+            .timeline-item { flex-direction: column; text-align: center; }
+            .timeline-year { margin-bottom: 10px; }
+            .reveal pre { font-size: 0.6em; }
+            .comparison-table th, .comparison-table td { padding: 6px; font-size: 0.7em; }
+            .qr-code { max-width: 150px; }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="progress-indicator">
+        <div class="progress-bar"></div>
+    </div>
+
+    <div class="reveal">
+        <div class="slides">
+            <!-- Title Slide -->
+            <section data-background-gradient="linear-gradient(135deg, #004e89, #00a8cc)">
+                <h1 class="bounce-in">
+                    <i class="fas fa-code icon"></i>
+                    Java Concurrency Evolution
+                </h1>
+                <h3 class="fade-in">From Traditional Threads to Virtual Threads</h3>
+                <p class="slide-in-left">
+                    <i class="fas fa-users icon"></i>
+                    Tamilnadu Java User Group
+                </p>
+                <p class="slide-in-right">
+                    <i class="fas fa-calendar icon"></i>
+                    Concurrency Day Presentation
+                </p>
+            </section>
+
+            <!-- Agenda -->
+            <section>
+                <h2><i class="fas fa-list icon"></i>Agenda</h2>
+                <div class="timeline">
+                    <div class="timeline-item slide-in-left">
+                        <div class="timeline-year">5 min</div>
+                        <div class="timeline-content">
+                            <h4>Introduction</h4>
+                            <p>Concurrency vs Parallelism, Why it matters</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item slide-in-right">
+                        <div class="timeline-year">10 min</div>
+                        <div class="timeline-content">
+                            <h4>Traditional Threads</h4>
+                            <p>Thread class, Runnable interface, Problems</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item slide-in-left">
+                        <div class="timeline-year">10 min</div>
+                        <div class="timeline-content">
+                            <h4>Thread Pools & Executors</h4>
+                            <p>Java 5+ improvements, Still limitations</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Agenda Part 2 -->
+            <section>
+                <h2><i class="fas fa-list icon"></i>Agenda (Continued)</h2>
+                <div class="timeline">
+                    <div class="timeline-item slide-in-right">
+                        <div class="timeline-year">10 min</div>
+                        <div class="timeline-content">
+                            <h4>ForkJoin & Parallel Streams</h4>
+                            <p>Java 7/8 functional concurrency</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item slide-in-left">
+                        <div class="timeline-year">15 min</div>
+                        <div class="timeline-content">
+                            <h4>Virtual Threads (Project Loom)</h4>
+                            <p>Java 21+ game changer</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item slide-in-right">
+                        <div class="timeline-year">10 min</div>
+                        <div class="timeline-content">
+                            <h4>Conclusion & Q&A</h4>
+                            <p>Best practices, Future outlook</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Introduction: Concurrency vs Parallelism -->
+            <section>
+                <h2><i class="fas fa-lightbulb icon"></i>Understanding Concurrency</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-utensils icon"></i>
+                        Real-life Analogy
+                    </div>
+                    <div class="fade-in">
+                        <h3><i class="fas fa-clock icon"></i>Concurrency</h3>
+                        <p>While waiting for rice to boil, you cut vegetables</p>
+                        <p class="highlight">Multiple tasks in overlapping time periods</p>
+                    </div>
+                    
+                    <div class="fade-in">
+                        <h3><i class="fas fa-fire icon"></i>Parallelism</h3>
+                        <p>Cooking rice on one stove and frying curry on another stove simultaneously</p>
+                        <p class="highlight">Tasks executing at the exact same time</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Why Concurrency Matters -->
+            <section>
+                <h2><i class="fas fa-target icon"></i>Why Concurrency Matters in Software</h2>
+                
+                <div class="feature-highlight">
+                    <h4><i class="fas fa-microchip icon"></i>Modern Computing Requirements</h4>
+                    <ul>
+                        <li><i class="fas fa-microchip icon"></i>CPUs have multiple cores</li>
+                        <li><i class="fas fa-desktop icon"></i>Applications need responsiveness</li>
+                        <li><i class="fas fa-server icon"></i>Servers handle thousands of requests</li>
+                        <li><i class="fas fa-mobile-alt icon"></i>Mobile apps must stay responsive</li>
+                        <li><i class="fas fa-database icon"></i>Database operations can be parallelized</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Java Concurrency Timeline Part 1 -->
+            <section>
+                <h2><i class="fas fa-history icon"></i>Java Concurrency Evolution</h2>
+                
+                <div class="timeline">
+                    <div class="timeline-item slide-in-left">
+                        <div class="timeline-year">Java 1.0</div>
+                        <div class="timeline-content">
+                            <h4>Traditional Threads</h4>
+                            <p>Thread class, Runnable interface</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item slide-in-right">
+                        <div class="timeline-year">Java 5</div>
+                        <div class="timeline-content">
+                            <h4>Executors & Thread Pools</h4>
+                            <p>Managed threads, better scalability</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item slide-in-left">
+                        <div class="timeline-year">Java 7</div>
+                        <div class="timeline-content">
+                            <h4>ForkJoin Framework</h4>
+                            <p>Divide-and-conquer parallelism</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Java Concurrency Timeline Part 2 -->
+            <section>
+                <h2><i class="fas fa-history icon"></i>Java Concurrency Evolution (Continued)</h2>
+                
+                <div class="timeline">
+                    <div class="timeline-item slide-in-right">
+                        <div class="timeline-year">Java 8</div>
+                        <div class="timeline-content">
+                            <h4>Parallel Streams</h4>
+                            <p>Functional style concurrency</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item slide-in-left">
+                        <div class="timeline-year">Java 21</div>
+                        <div class="timeline-content">
+                            <h4>Virtual Threads (Project Loom)</h4>
+                            <p class="highlight">Lightweight threads - The Future!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Traditional Threads Code -->
+            <section>
+                <h2><i class="fas fa-thread icon"></i>Traditional Threads - Basic Example</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        TraditionalThreads.java - Basic Thread Creation
+                    </div>
+                    <pre><code class="java">public static void basicThreadExample() {
+    Thread thread1 = new Thread(() -> {
+        System.out.println("Thread 1: " + 
+            Thread.currentThread().getName());
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    });
+    
+    thread1.start();
+    thread1.join();
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Traditional Threads Thread Pool -->
+            <section>
+                <h2><i class="fas fa-thread icon"></i>Traditional Threads - Thread Pool</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        TraditionalThreads.java - Thread Pool Example
+                    </div>
+                    <pre><code class="java">public static void threadPoolExample() {
+    ExecutorService executor = Executors.newFixedThreadPool(4);
+    
+    for (int i = 0; i < 10; i++) {
+        final int taskId = i;
+        executor.submit(() -> {
+            System.out.println("Task " + taskId + 
+                " executed by " + 
+                Thread.currentThread().getName());
+            Thread.sleep(500);
+        });
+    }
+    
+    executor.shutdown();
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Traditional Threads Thread Safety -->
+            <section>
+                <h2><i class="fas fa-thread icon"></i>Traditional Threads - Thread Safety</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        TraditionalThreads.java - Thread Safety Issues
+                    </div>
+                    <pre><code class="java">private static int counter = 0;
+private static final AtomicInteger atomicCounter = 
+    new AtomicInteger(0);
+
+// Unsafe counter - will show race conditions
+for (int i = 0; i < 1000; i++) {
+    executor.submit(() -> counter++);
+}
+
+// Safe atomic counter
+for (int i = 0; i < 1000; i++) {
+    executor.submit(() -> 
+        atomicCounter.incrementAndGet());
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Traditional Threads Pros/Cons -->
+            <section>
+                <h2><i class="fas fa-thread icon"></i>Traditional Threads - Analysis</h2>
+                
+                <div class="fade-in">
+                    <h3><i class="fas fa-check-circle icon"></i>Pros</h3>
+                    <ul>
+                        <li>Easy to understand</li>
+                        <li>Direct control over threads</li>
+                        <li>Simple API</li>
+                    </ul>
+                </div>
+
+                <div class="fade-in">
+                    <h3><i class="fas fa-times-circle icon"></i>Cons</h3>
+                    <ul>
+                        <li>Expensive - each thread = OS resource</li>
+                        <li>Can't scale to 10k+ threads</li>
+                        <li>Manual management required</li>
+                        <li>Context switching overhead</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Thread Problems Code -->
+            <section>
+                <h2><i class="fas fa-exclamation-triangle icon"></i>Thread Creation Overhead</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-bug icon"></i>
+                        ThreadProblems.java - Creation Overhead
+                    </div>
+                    <pre><code class="java">public static void threadCreationOverhead() {
+    long startTime = System.currentTimeMillis();
+    
+    Thread[] threads = new Thread[10000];
+    for (int i = 0; i < 10000; i++) {
+        threads[i] = new Thread(() -> {
+            try {
+                Thread.sleep(100); // Short task
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        threads[i].start();
+    }
+    
+    // Wait for all threads to complete
+    for (Thread thread : threads) {
+        thread.join();
+    }
+    
+    long endTime = System.currentTimeMillis();
+    System.out.println("Time to create 10,000 threads: " + 
+                      (endTime - startTime) + "ms");
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Thread Problems Memory -->
+            <section>
+                <h2><i class="fas fa-exclamation-triangle icon"></i>Memory Consumption Issues</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-bug icon"></i>
+                        ThreadProblems.java - Memory Consumption
+                    </div>
+                    <pre><code class="java">public static void memoryConsumption() {
+    Runtime runtime = Runtime.getRuntime();
+    long initialMemory = runtime.totalMemory() - 
+                        runtime.freeMemory();
+    
+    // Create many threads
+    Thread[] threads = new Thread[1000];
+    for (int i = 0; i < 1000; i++) {
+        threads[i] = new Thread(() -> {
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        threads[i].start();
+    }
+    
+    long memoryAfterThreads = runtime.totalMemory() - 
+                             runtime.freeMemory();
+    long memoryUsed = memoryAfterThreads - initialMemory;
+    
+    System.out.println("Memory used by 1000 threads: " + 
+                      memoryUsed / 1024 / 1024 + " MB");
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Thread Problems Context Switching -->
+            <section>
+                <h2><i class="fas fa-exclamation-triangle icon"></i>Context Switching Overhead</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-bug icon"></i>
+                        ThreadProblems.java - Context Switching
+                    </div>
+                    <pre><code class="java">public static void contextSwitchingOverhead() {
+    AtomicInteger contextSwitches = new AtomicInteger(0);
+    ExecutorService executor = Executors.newFixedThreadPool(100);
+    
+    long startTime = System.currentTimeMillis();
+    
+    for (int i = 0; i < 1000; i++) {
+        executor.submit(() -> {
+            // Very short task - causes frequent context switching
+            for (int j = 0; j < 100; j++) {
+                Math.random();
+            }
+            contextSwitches.incrementAndGet();
+        });
+    }
+    
+    executor.shutdown();
+    long endTime = System.currentTimeMillis();
+    System.out.println("Time for 1000 short tasks: " + 
+                      (endTime - startTime) + "ms");
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Thread Problems Issues -->
+            <section>
+                <h2><i class="fas fa-exclamation-triangle icon"></i>Major Issues with Traditional Threads</h2>
+                
+                <div class="feature-highlight">
+                    <h4><i class="fas fa-warning icon"></i>Critical Problems</h4>
+                    <ul>
+                        <li><i class="fas fa-memory icon"></i>OutOfMemoryError with too many threads</li>
+                        <li><i class="fas fa-exchange-alt icon"></i>Context switching overhead</li>
+                        <li><i class="fas fa-ban icon"></i>Blocking I/O wastes resources</li>
+                        <li><i class="fas fa-clock icon"></i>Thread creation is expensive</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Executors Code -->
+            <section>
+                <h2><i class="fas fa-cogs icon"></i>Executors & Thread Pools (Java 5+)</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        ExecutorDemo.java
+                    </div>
+                    <pre><code class="java">import java.util.concurrent.*;
+
+public class ExecutorDemo {
+    public static void main(String[] args) {
+        ExecutorService executor = 
+            Executors.newFixedThreadPool(10);
+        
+        for (int i = 0; i < 100; i++) {
+            executor.submit(() -> {
+                System.out.println("Task executed by " + 
+                    Thread.currentThread().getName());
+            });
+        }
+        executor.shutdown();
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Executors Analysis -->
+            <section>
+                <h2><i class="fas fa-cogs icon"></i>Executors - Analysis</h2>
+                
+                <div class="fade-in">
+                    <h3><i class="fas fa-check-circle icon"></i>Improvements</h3>
+                    <ul>
+                        <li>Thread reuse (Thread Pool)</li>
+                        <li>Better resource management</li>
+                        <li>Controlled concurrency</li>
+                        <li>Automatic cleanup</li>
+                    </ul>
+                </div>
+
+                <div class="fade-in">
+                    <h3><i class="fas fa-exclamation-circle icon"></i>Still Limited</h3>
+                    <ul>
+                        <li>Bound by number of OS threads</li>
+                        <li>Blocking I/O still expensive</li>
+                        <li>Limited scalability</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ForkJoin & Parallel Streams Code -->
+            <section>
+                <h2><i class="fas fa-stream icon"></i>ForkJoin & Parallel Streams</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        ParallelStreamDemo.java
+                    </div>
+                    <pre><code class="java">import java.util.*;
+
+public class ParallelStreamDemo {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; numbers = 
+            Arrays.asList(1,2,3,4,5,6,7,8,9,10);
+
+        numbers.parallelStream()
+               .map(n -&gt; n * n)
+               .forEach(System.out::println);
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- ForkJoin & Parallel Streams Analysis -->
+            <section>
+                <h2><i class="fas fa-stream icon"></i>ForkJoin & Parallel Streams - Analysis</h2>
+                
+                <div class="fade-in">
+                    <h3><i class="fas fa-check-circle icon"></i>Benefits</h3>
+                    <ul>
+                        <li>Easy functional API</li>
+                        <li>Automatic parallelization</li>
+                        <li>Clean, readable code</li>
+                        <li>Work-stealing algorithms</li>
+                    </ul>
+                </div>
+
+                <div class="fade-in">
+                    <h3><i class="fas fa-exclamation-circle icon"></i>Limitations</h3>
+                    <ul>
+                        <li>Still bound by CPU threads</li>
+                        <li>Blocking operations are costly</li>
+                        <li>Limited scalability</li>
+                        <li>Not suitable for I/O bound tasks</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Virtual Threads Basics -->
+            <section>
+                <h2><i class="fas fa-rocket icon"></i>Virtual Threads - Basic Creation</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        VirtualThreadsBasics.java - Creating Virtual Threads
+                    </div>
+                    <pre><code class="java">public static void createVirtualThreads() {
+    // Method 1: Using Thread.ofVirtual()
+    Thread virtualThread1 = Thread.ofVirtual()
+        .name("virtual-thread-1")
+        .start(() -> {
+            System.out.println("Virtual Thread 1: " + 
+                Thread.currentThread().getName());
+            System.out.println("Is Virtual: " + 
+                Thread.currentThread().isVirtual());
+        });
+    
+    // Method 2: Using ExecutorService
+    try (ExecutorService executor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        executor.submit(() -> {
+            System.out.println("Virtual Thread 2: " + 
+                Thread.currentThread().getName());
+        });
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Virtual Threads Massive Concurrency -->
+            <section>
+                <h2><i class="fas fa-rocket icon"></i>Virtual Threads - Massive Concurrency</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        VirtualThreadsBasics.java - Massive Concurrency
+                    </div>
+                    <pre><code class="java">public static void massiveConcurrency() {
+    long startTime = System.currentTimeMillis();
+    
+    try (ExecutorService executor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        // Create 100,000 virtual threads - impossible with traditional threads
+        IntStream.range(0, 100_000)
+            .forEach(i -> executor.submit(() -> {
+                try {
+                    Thread.sleep(100); // Simulate work
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+    }
+    
+    long endTime = System.currentTimeMillis();
+    System.out.println("Time to create 100,000 virtual threads: " + 
+                      (endTime - startTime) + "ms");
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Virtual Threads Blocking I/O -->
+            <section>
+                <h2><i class="fas fa-rocket icon"></i>Virtual Threads - Blocking I/O</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        VirtualThreadsBasics.java - Blocking I/O
+                    </div>
+                    <pre><code class="java">public static void blockingIOWithVirtualThreads() {
+    try (ExecutorService executor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        for (int i = 0; i < 1000; i++) {
+            final int requestId = i;
+            executor.submit(() -> {
+                System.out.println("Processing request " + requestId + 
+                                 " on " + Thread.currentThread().getName());
+                
+                // Simulate blocking I/O (database call, HTTP request)
+                try {
+                    Thread.sleep(1000); // Simulates database call
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                
+                System.out.println("Completed request " + requestId);
+            });
+        }
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Advanced Virtual Threads -->
+            <section>
+                <h2><i class="fas fa-rocket icon"></i>Advanced Virtual Threads - Structured Concurrency</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        AdvancedVirtualThreads.java - Structured Concurrency
+                    </div>
+                    <pre><code class="java">public static void structuredConcurrency() {
+    try (ExecutorService executor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        
+        CompletableFuture<String> future1 = 
+            CompletableFuture.supplyAsync(() -> {
+                Thread.sleep(1000);
+                return "Result from task 1";
+            }, executor);
+        
+        CompletableFuture<String> future2 = 
+            CompletableFuture.supplyAsync(() -> {
+                Thread.sleep(1500);
+                return "Result from task 2";
+            }, executor);
+        
+        // Combine results
+        CompletableFuture<String> combined = future1
+            .thenCombine(future2, (result1, result2) -> 
+                result1 + " + " + result2);
+        
+        System.out.println("Combined result: " + combined.get());
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Virtual Threads Features -->
+            <section>
+                <h2><i class="fas fa-rocket icon"></i>Virtual Threads - Revolutionary Features</h2>
+                
+                <div class="feature-highlight">
+                    <h4><i class="fas fa-star icon"></i>Game-Changing Capabilities</h4>
+                    <ul>
+                        <li><i class="fas fa-infinity icon"></i>Millions of lightweight threads possible</li>
+                        <li><i class="fas fa-bolt icon"></i>Blocking I/O is cheap (JVM handles it)</li>
+                        <li><i class="fas fa-globe icon"></i>Perfect for servers (1M+ requests)</li>
+                        <li><i class="fas fa-future icon"></i>This is the future - Project Loom!</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Comparison Table Part 1 -->
+            <section>
+                <h2><i class="fas fa-balance-scale icon"></i>Comparison Matrix</h2>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Traditional Threads</th>
+                            <th>Executors</th>
+                            <th>ForkJoin/Streams</th>
+                            <th>Virtual Threads</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="fade-in">
+                            <td><strong>Ease of Use</strong></td>
+                            <td>Low</td>
+                            <td>Medium</td>
+                            <td>High</td>
+                            <td class="highlight">High</td>
+                        </tr>
+                        <tr class="fade-in">
+                            <td><strong>Scalability</strong></td>
+                            <td>Poor</td>
+                            <td>Medium</td>
+                            <td>Medium</td>
+                            <td class="highlight">Excellent</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Comparison Table Part 2 -->
+            <section>
+                <h2><i class="fas fa-balance-scale icon"></i>Comparison Matrix (Continued)</h2>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Traditional Threads</th>
+                            <th>Executors</th>
+                            <th>ForkJoin/Streams</th>
+                            <th>Virtual Threads</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="fade-in">
+                            <td><strong>Blocking I/O</strong></td>
+                            <td>Expensive</td>
+                            <td>Expensive</td>
+                            <td>Expensive</td>
+                            <td class="highlight">Cheap</td>
+                        </tr>
+                        <tr class="fade-in">
+                            <td><strong>Threads per app</strong></td>
+                            <td>Thousands (limit)</td>
+                            <td>Thousands</td>
+                            <td>Thousands</td>
+                            <td class="highlight">Millions</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Performance Comparison -->
+            <section>
+                <h2><i class="fas fa-chart-line icon"></i>Performance Comparison - Thread Creation</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        PerformanceComparison.java - Thread Creation Overhead
+                    </div>
+                    <pre><code class="java">public static void compareThreadCreation() {
+    int threadCount = 10000;
+    
+    // Traditional Threads
+    long startTime = System.currentTimeMillis();
+    Thread[] traditionalThreads = new Thread[threadCount];
+    
+    for (int i = 0; i < threadCount; i++) {
+        traditionalThreads[i] = new Thread(() -> {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        traditionalThreads[i].start();
+    }
+    
+    // Wait for completion...
+    long traditionalTime = System.currentTimeMillis() - startTime;
+    
+    // Virtual Threads
+    startTime = System.currentTimeMillis();
+    try (ExecutorService executor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        IntStream.range(0, threadCount)
+            .forEach(i -> executor.submit(() -> {
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+    }
+    
+    long virtualTime = System.currentTimeMillis() - startTime;
+    System.out.println("Speedup: " + 
+                      (double) traditionalTime / virtualTime + "x");
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Performance Comparison Memory -->
+            <section>
+                <h2><i class="fas fa-chart-line icon"></i>Performance Comparison - Memory Usage</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        PerformanceComparison.java - Memory Usage
+                    </div>
+                    <pre><code class="java">public static void compareMemoryUsage() {
+    Runtime runtime = Runtime.getRuntime();
+    int threadCount = 1000;
+    
+    // Traditional Threads Memory
+    System.gc();
+    Thread.sleep(1000);
+    long initialMemory = runtime.totalMemory() - runtime.freeMemory();
+    
+    Thread[] threads = new Thread[threadCount];
+    for (int i = 0; i < threadCount; i++) {
+        threads[i] = new Thread(() -> {
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        threads[i].start();
+    }
+    
+    long traditionalMemory = runtime.totalMemory() - runtime.freeMemory();
+    
+    // Virtual Threads Memory
+    System.gc();
+    Thread.sleep(1000);
+    long virtualInitialMemory = runtime.totalMemory() - runtime.freeMemory();
+    
+    try (ExecutorService executor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        IntStream.range(0, threadCount)
+            .forEach(i -> executor.submit(() -> {
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+    }
+    
+    long virtualMemory = runtime.totalMemory() - runtime.freeMemory();
+    
+    System.out.println("Memory reduction: " + 
+                      (traditionalMemory - initialMemory) / 
+                      (virtualMemory - virtualInitialMemory) + "x");
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Best Practices I/O Bound -->
+            <section>
+                <h2><i class="fas fa-trophy icon"></i>Best Practices - I/O Bound Tasks</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        BestPractices.java - I/O Bound Tasks (Best Practice)
+                    </div>
+                    <pre><code class="java">public static void ioBoundTasks() {
+    try (ExecutorService executor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        IntStream.range(0, 100)
+            .forEach(i -> executor.submit(() -> {
+                try {
+                    // Simulate I/O operations (database, HTTP, file)
+                    Thread.sleep(1000);
+                    System.out.println("I/O task " + i + " completed");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Best Practices CPU Bound -->
+            <section>
+                <h2><i class="fas fa-trophy icon"></i>Best Practices - CPU Bound Tasks (Anti-pattern)</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        BestPractices.java - CPU Bound Tasks (Anti-pattern)
+                    </div>
+                    <pre><code class="java">public static void cpuBoundTasks() {
+    System.out.println("Warning: Virtual threads are not ideal for CPU-intensive tasks!");
+    
+    try (ExecutorService executor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        IntStream.range(0, 10)
+            .forEach(i -> executor.submit(() -> {
+                // CPU-intensive task - not ideal for virtual threads
+                long result = 0;
+                for (int j = 0; j < 100_000_000; j++) {
+                    result += Math.random();
+                }
+                System.out.println("CPU task " + i + " result: " + result);
+            }));
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Best Practices Thread Pinning -->
+            <section>
+                <h2><i class="fas fa-trophy icon"></i>Best Practices - Avoiding Thread Pinning</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        BestPractices.java - Thread Pinning (Anti-pattern)
+                    </div>
+                    <pre><code class="java">// Anti-pattern: Synchronized blocks cause thread pinning
+public static void threadPinning() {
+    try (ExecutorService executor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        executor.submit(() -> {
+            System.out.println("Before synchronized: " + 
+                             Thread.currentThread().getName());
+            
+            synchronized (BestPractices.class) {
+                System.out.println("Inside synchronized: " + 
+                                 Thread.currentThread().getName());
+                System.out.println("Thread is PINNED to carrier thread!");
+                Thread.sleep(2000); // This blocks the carrier thread
+            }
+        });
+    }
+}
+
+// Best practice: Use ReentrantLock instead
+public static void useReentrantLock() {
+    ReentrantLock lock = new ReentrantLock();
+    try (ExecutorService executor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        executor.submit(() -> {
+            lock.lock();
+            try {
+                System.out.println("Thread is NOT pinned - can yield!");
+                Thread.sleep(2000);
+            } finally {
+                lock.unlock();
+            }
+        });
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Web Server Example -->
+            <section>
+                <h2><i class="fas fa-server icon"></i>Real-World Example - Web Server</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        WebServerExample.java - Web Server with Virtual Threads
+                    </div>
+                    <pre><code class="java">public static class WebServer {
+    private final ExecutorService executor;
+    private final AtomicInteger requestCounter = new AtomicInteger(0);
+    private final boolean useVirtualThreads;
+    
+    public WebServer(boolean useVirtualThreads) {
+        this.useVirtualThreads = useVirtualThreads;
+        if (useVirtualThreads) {
+            this.executor = Executors.newVirtualThreadPerTaskExecutor();
+        } else {
+            this.executor = Executors.newFixedThreadPool(100);
+        }
+    }
+    
+    public CompletableFuture<String> handleRequest(String request) {
+        int requestId = requestCounter.incrementAndGet();
+        
+        return CompletableFuture.supplyAsync(() -> {
+            System.out.println("Processing request " + requestId + 
+                             " on " + Thread.currentThread().getName());
+            
+            // Simulate blocking I/O (database call, HTTP request)
+            try {
+                Thread.sleep(2000); // Simulates database call
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            
+            return "Response for request " + requestId;
+        }, executor);
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Web Server Performance Comparison -->
+            <section>
+                <h2><i class="fas fa-server icon"></i>Web Server Performance Comparison</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        WebServerExample.java - Performance Comparison
+                    </div>
+                    <pre><code class="java">public static void compareWebServerPerformance() {
+    int requestCount = 1000;
+    
+    // Test with traditional thread pool
+    WebServer traditionalServer = new WebServer(false);
+    long startTime = System.currentTimeMillis();
+    
+    CompletableFuture<String>[] traditionalFutures = 
+        IntStream.range(0, requestCount)
+            .mapToObj(i -> traditionalServer.handleRequest("api-call-" + i))
+            .toArray(CompletableFuture[]::new);
+    
+    CompletableFuture.allOf(traditionalFutures).get();
+    long traditionalTime = System.currentTimeMillis() - startTime;
+    
+    // Test with virtual threads
+    WebServer virtualServer = new WebServer(true);
+    startTime = System.currentTimeMillis();
+    
+    CompletableFuture<String>[] virtualFutures = 
+        IntStream.range(0, requestCount)
+            .mapToObj(i -> virtualServer.handleRequest("api-call-" + i))
+            .toArray(CompletableFuture[]::new);
+    
+    CompletableFuture.allOf(virtualFutures).get();
+    long virtualTime = System.currentTimeMillis() - startTime;
+    
+    System.out.println("Performance improvement: " + 
+                      (double) traditionalTime / virtualTime + "x");
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Migration Guide -->
+            <section>
+                <h2><i class="fas fa-arrow-right icon"></i>Migration Guide - ExecutorService</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        MigrationGuide.java - ExecutorService Migration
+                    </div>
+                    <pre><code class="java">// Before: Traditional Thread Pool
+public static void migrationPattern1() {
+    ExecutorService oldExecutor = Executors.newFixedThreadPool(10);
+    oldExecutor.submit(() -> {
+        System.out.println("Task executed on traditional thread pool");
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    });
+    oldExecutor.shutdown();
+    
+    // After: Virtual Thread Executor
+    try (ExecutorService newExecutor = 
+         Executors.newVirtualThreadPerTaskExecutor()) {
+        newExecutor.submit(() -> {
+            System.out.println("Task executed on virtual thread");
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Migration Guide Synchronized -->
+            <section>
+                <h2><i class="fas fa-arrow-right icon"></i>Migration Guide - Synchronized to ReentrantLock</h2>
+                
+                <div class="demo-section">
+                    <div class="demo-title">
+                        <i class="fas fa-code icon"></i>
+                        MigrationGuide.java - Synchronized to ReentrantLock
+                    </div>
+                    <pre><code class="java">// Before: Synchronized Block (causes thread pinning)
+public static void migrationPattern4() {
+    Object lock = new Object();
+    synchronized (lock) {
+        System.out.println("Inside synchronized block - causes thread pinning");
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+    
+    // After: ReentrantLock (no thread pinning)
+    ReentrantLock reentrantLock = new ReentrantLock();
+    reentrantLock.lock();
+    try {
+        System.out.println("Inside ReentrantLock - no thread pinning");
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    } finally {
+        reentrantLock.unlock();
+    }
+}</code></pre>
+                </div>
+            </section>
+
+            <!-- Migration Checklist -->
+            <section>
+                <h2><i class="fas fa-arrow-right icon"></i>Migration Checklist</h2>
+                
+                <div class="feature-highlight">
+                    <h4><i class="fas fa-list-check icon"></i>Migration Checklist</h4>
+                    <ul>
+                        <li><i class="fas fa-check icon"></i>Replace Executors.newFixedThreadPool() with Executors.newVirtualThreadPerTaskExecutor()</li>
+                        <li><i class="fas fa-check icon"></i>Use try-with-resources for automatic cleanup</li>
+                        <li><i class="fas fa-check icon"></i>Avoid synchronized blocks (causes thread pinning)</li>
+                        <li><i class="fas fa-check icon"></i>Use ReentrantLock instead of synchronized</li>
+                        <li><i class="fas fa-check icon"></i>Ensure I/O operations are interruptible</li>
+                        <li><i class="fas fa-check icon"></i>Test performance with your specific workload</li>
+                        <li><i class="fas fa-check icon"></i>Monitor thread pinning in production</li>
+                        <li><i class="fas fa-check icon"></i>Plan gradual rollout strategy</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Conclusion -->
+            <section data-background-gradient="linear-gradient(135deg, #004e89, #00a8cc)">
+                <h1 class="bounce-in">
+                    <i class="fas fa-flag-checkered icon"></i>
+                    Conclusion
+                </h1>
+                
+                <div class="fade-in">
+                    <h3><i class="fas fa-chart-line icon"></i>Java's Concurrency Journey</h3>
+                    <p>From heavy OS threads to lightweight virtual threads</p>
+                </div>
+                
+                <div class="fade-in">
+                    <h3><i class="fas fa-rocket icon"></i>The Future is Bright</h3>
+                    <p>Project Loom brings unprecedented scalability</p>
+                </div>
+                
+                <div class="fade-in">
+                    <h3><i class="fas fa-question-circle icon"></i>Questions?</h3>
+                    <p>Let's discuss Java concurrency together!</p>
+                </div>
+            </section>
+
+            <!-- Thank You -->
+            <section data-background-gradient="linear-gradient(135deg, #ff6b35, #004e89)">
+                <h1 class="bounce-in">
+                    <i class="fas fa-heart icon"></i>
+                    Thank You!
+                </h1>
+                <h3 class="fade-in">Hari Nikesh R</h3>
+                <p class="slide-in-left">
+                    <i class="fas fa-briefcase icon"></i>
+                    Software Engineer
+                </p>
+                <p class="slide-in-right">
+                    <i class="fas fa-building icon"></i>
+                    Quinbay Technologies - blibli.com
+                </p>
+                <div class="qr-code-container fade-in">
+                                        <div class="qr-code">
+                        <img src="c.png" alt="Profile" width="200" height="200" style="border-radius: 10px;">
+                    </div>
+
+                    <p class="qr-text">Scan to connect on LinkedIn</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.3.1/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.3.1/plugin/highlight/highlight.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            transition: 'slide',
+            transitionSpeed: 'default',
+            backgroundTransition: 'fade',
+            plugins: [RevealHighlight],
+            keyboard: {
+                13: 'next', // Enter key
+                32: 'next', // Space key
+                37: 'prev', // Left arrow
+                39: 'next'  // Right arrow
+            }
+        });
+
+        // Progress bar animation
+        Reveal.on('slidechanged', event => {
+            const progress = ((event.indexh + 1) / Reveal.getTotalSlides()) * 100;
+            document.querySelector('.progress-bar').style.width = progress + '%';
+        });
+
+        // Add entrance animations to elements
+        Reveal.on('slidechanged', event => {
+            const slide = event.currentSlide;
+            const animatedElements = slide.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right, .bounce-in');
+            
+            animatedElements.forEach((element, index) => {
+                setTimeout(() => {
+                    element.style.animationPlayState = 'running';
+                }, index * 200);
+            });
+        });
+
+        // Initialize animations on first slide
+        Reveal.on('ready', event => {
+            const slide = event.currentSlide;
+            const animatedElements = slide.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right, .bounce-in');
+            
+            animatedElements.forEach((element, index) => {
+                setTimeout(() => {
+                    element.style.animationPlayState = 'running';
+                }, index * 200);
+            });
+        });
+
+        // Generate QR code for LinkedIn profile
+        function generateQRCode() {
+            const canvas = document.getElementById('linkedin-qr');
+            if (canvas) {
+                QRCode.toCanvas(canvas, 'https://www.linkedin.com/in/hari-nikesh-r-930bb723a/', {
+                    width: 200,
+                    height: 200,
+                    color: {
+                        dark: '#000000',
+                        light: '#FFFFFF'
+                    }
+                }, function (error) {
+                    if (error) console.error('QR Code generation error:', error);
+                });
+            }
+        }
+
+        // Generate QR code when the page loads
+        document.addEventListener('DOMContentLoaded', generateQRCode);
+    </script>
+</body>
+</html>
